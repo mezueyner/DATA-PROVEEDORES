@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DATA PROVEEDORES</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --text: #2c3e50;
+      --card-bg: white;
+      --header-bg: #007bff;
+      --border: #ddd;
+      --btn-primary: #007bff;
+      --btn-success: #28a745;
+      --btn-warning: #ffc107;
+      --btn-danger: #dc3545;
+      --hover: #f8f9fa;
+    }
+    .dark-mode {
+      --bg: #1a1a1a;
+      --text: #e0e0e0;
+      --card-bg: #2d2d2d;
+      --header-bg: #0d47a1;
+      --border: #555;
+      --hover: #333;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      padding: 12px 20px;
+      cursor: pointer;
+      background: #f1f1f1;
+      margin-right: 5px;
+      border-radius: 8px 8px 0 0;
+      font-weight: 600;
+    }
+    .tab.active {
+      background: var(--header-bg);
+      color: white;
+    }
+    .tab-content {
+      display: none;
+      padding: 20px 0;
+    }
+    .form-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .form-group > div {
+      flex: 1;
+      min-width: 150px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-primary { background: var(--btn-primary); color: white; }
+    .btn-success { background: var(--btn-success); color: white; }
+    .btn-warning { background: var(--btn-warning); color: black; }
+    .btn-danger { background: var(--btn-danger); color: white; }
+    .btn-secondary { background: #6c757d; color: white; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+    th {
+      background: var(--header-bg);
+      color: white;
+      padding: 12px;
+      text-align: left;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:hover {
+      background: var(--hover);
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+    .search-box input, .search-box select {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      z-index: 1000;
+      width: 90%;
+      max-width: 700px;
+    }
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+    }
+    .detalle-cotizacion {
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 15px 0;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+    .detalle-cotizacion h3 {
+      margin-top: 0;
+      color: var(--header-bg);
+      border-bottom: 2px solid var(--header-bg);
+      padding-bottom: 10px;
+    }
+    .detalle-cotizacion table {
+      margin-top: 15px;
+      background: white;
+      width: 100%;
+    }
+    .detalle-cotizacion th, .detalle-cotizacion td {
+      padding: 8px;
+      text-align: left;
+    }
+    .detalle-cotizacion .total-row {
+      font-weight: bold;
+      background: #e8f5e8 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 align="center">📊 DATA PROVEEDORES</h1>
+
+    <!-- PESTAÑAS -->
+    <div class="tabs">
+      <div class="tab active" onclick="openTab('tab-proveedores')">📋 Proveedores</div>
+      <div class="tab" onclick="openTab('tab-cotizaciones')">📁 Cotizaciones</div>
+      <div class="tab" onclick="openTab('tab-informes')">📈 Informes</div>
+    </div>
+
+    <!-- ============ TAB PROVEEDORES ============ -->
+    <div id="tab-proveedores" class="tab-content" style="display:block;">
+      <div style="background:#f8f9fa; padding:15px; border-radius:8px; margin-bottom:20px;">
+        <h3 id="form-title">➕ Nuevo Proveedor</h3>
+        <input type="hidden" id="edit-id">
+        
+        <div class="form-group">
+          <div><label>Nombre *</label><input type="text" id="nombre" required></div>
+          <div><label>Teléfono</label><input type="text" id="telefono"></div>
+          <div><label>Email</label><input type="email" id="email"></div>
+        </div>
+        
+        <div class="form-group">
+          <div><label>Dirección</label><input type="text" id="direccion"></div>
+          <div><label>Observaciones</label><textarea id="observaciones" rows="1"></textarea></div>
+        </div>
+        
+        <button class="btn-primary" onclick="guardarProveedor()">Guardar</button>
+        <button class="btn-warning" onclick="limpiarFormulario()">Limpiar</button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="search-proveedor" oninput="buscarProveedor()" placeholder="Buscar proveedor...">
+      </div>
+
+      <table id="tabla-proveedores">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Email</th>
+            <th>Última Compra</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="lista-proveedores"></tbody>
+      </table>
+    </div>
+
+    <!-- ============ TAB COTIZACIONES ============ -->
+    <div id="tab-cotizaciones" class="tab-content">
+      <button class="btn-success" onclick="abrirModalCot()">➕ Nueva Cotización</button>
+
+      <div class="search-box">
+        <select id="filtro-proveedor-cot" onchange="filtrarCotizaciones()"> <option value="">Todos</option> </select>
+        <input type="date" id="filtro-fecha" oninput="filtrarCotizaciones()">
+      </div>
+
+      <table id="tabla-cotizaciones">
+        <thead>
+          <tr>
+            <th>Proveedor</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="lista-cotizaciones"></tbody>
+      </table>
+    </div>
+
+    <!-- ============ TAB INFORMES ============ -->
+    <div id="tab-informes" class="tab-content">
+      <h3>📤 Exportar a PDF</h3>
+      <div class="search-box">
+        <select id="tipo-informe" style="flex:1;">
+          <option value="proveedores">Listado de Proveedores</option>
+          <option value="cotizaciones">Historial de Cotizaciones</option>
+          <option value="ambos">Ambos (completo)</option>
+        </select>
+        <button class="btn-primary" onclick="generarPDF()">📄 Generar PDF</button>
+      </div>
+      <p>Selecciona el tipo de informe que deseas exportar.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: Nueva Cotización -->
+  <div id="modal-cot" class="modal">
+    <h3>📝 Nueva Cotización</h3>
+    <div class="form-group">
+      <div><label>Proveedor</label><select id="select-proveedor"></select></div>
+      <div><label>Fecha</label><input type="date" id="fecha-cot" value=""></div>
+    </div>
+    <div id="productos-lista"></div>
+    <button onclick="agregarProducto()" class="btn-warning">➕ Agregar Producto</button>
+    <p><strong>Total: $<span id="total-cot">0.00</span></strong></p>
+    <div style="margin-top:15px;">
+      <button class="btn-danger" onclick="cerrarModalCot()">Cancelar</button>
+      <button class="btn-primary" onclick="previsualizarCotizacion()">🔍 Previsualizar</button>
+      <button class="btn-success" onclick="guardarCotizacionDirecta()">💾 Guardar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Vista Previa -->
+  <div id="modal-preview" class="modal">
+    <h3>👁️ Vista Previa</h3>
+    <div id="preview-body"></div>
+    <div style="margin-top:15px; display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn-danger" onclick="cerrarModalPreview()">Cancelar</button>
+      <button class="btn-warning" onclick="editarDesdePreview()">✏️ Editar</button>
+      <button class="btn-success" onclick="confirmarYCerrar()">✅ Confirmar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Ver Cotización -->
+  <div id="modal-ver-cot" class="modal">
+    <h3>📄 Detalle de Cotización</h3>
+    <div id="detalle-cot-contenido"></div>
+    <div style="margin-top:15px; display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn-danger" onclick="cerrarModalVer()">Cerrar</button>
+      <button class="btn-primary" onclick="exportarCotAPDF()">📤 Exportar a PDF</button>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div id="overlay" class="overlay"></div>
+
+  <script>
+    let proveedores = JSON.parse(localStorage.getItem('dataProveedores')) || [];
+    let cotizaciones = JSON.parse(localStorage.getItem('dataCotizaciones')) || [];
+
+    // Inicializar
+    document.addEventListener('DOMContentLoaded', () => {
+      const hoy = new Date().toISOString().split('T')[0];
+      document.getElementById('fecha-cot').value = hoy;
+
+      renderizarProveedores();
+      renderizarCotizaciones();
+      cargarSelectProveedores();
+      cargarSelectFiltro();
+    });
+
+    // === PESTAÑAS ===
+    function openTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(tabName).style.display = 'block';
+      const tabBtn = document.querySelector(`.tab[onclick="openTab('${tabName}')"]`);
+      if (tabBtn) tabBtn.classList.add('active');
+    }
+
+    // === PROVEEDORES ===
+    function guardarProveedor() {
+      const id = document.getElementById('edit-id').value;
+      const nombre = document.getElementById('nombre').value.trim();
+      if (!nombre) return alert("Nombre es obligatorio");
+
+      const data = {
+        id: id || Date.now(),
+        nombre,
+        telefono: document.getElementById('telefono').value,
+        email: document.getElementById('email').value,
+        direccion: document.getElementById('direccion').value,
+        observaciones: document.getElementById('observaciones').value,
+        fecha_ultima_compra: null
+      };
+
+      if (id) {
+        proveedores[proveedores.findIndex(p => p.id == id)] = data;
+      } else {
+        proveedores.push(data);
+      }
+
+      localStorage.setItem('dataProveedores', JSON.stringify(proveedores));
+      limpiarFormulario();
+      renderizarProveedores();
+      renderizarCotizaciones();
+      cargarSelectProveedores();
+      cargarSelectFiltro();
+      mostrarToast("✅ Proveedor guardado");
+    }
+
+    function eliminarProveedor(id) {
+      if (confirm("¿Eliminar este proveedor?")) {
+        proveedores = proveedores.filter(p => p.id != id);
+        cotizaciones = cotizaciones.filter(c => c.proveedor_id != id);
+        localStorage.setItem('dataProveedores', JSON.stringify(proveedores));
+        localStorage.setItem('dataCotizaciones', JSON.stringify(cotizaciones));
+        renderizarProveedores();
+        renderizarCotizaciones();
+        cargarSelectProveedores();
+        cargarSelectFiltro();
+        mostrarToast("🗑️ Proveedor eliminado");
+      }
+    }
+
+    function editarProveedor(id) {
+      const p = proveedores.find(prov => prov.id == id);
+      if (p) {
+        document.getElementById('edit-id').value = p.id;
+        document.getElementById('nombre').value = p.nombre;
+        document.getElementById('telefono').value = p.telefono;
+        document.getElementById('email').value = p.email;
+        document.getElementById('direccion').value = p.direccion;
+        document.getElementById('observaciones').value = p.observaciones || '';
+        document.getElementById('form-title').textContent = "✏️ Editar Proveedor";
+        openTab('tab-proveedores');
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function renderizarProveedores(search = '') {
+      const tbody = document.getElementById('lista-proveedores');
+      tbody.innerHTML = '';
+      const filtrados = search 
+        ? proveedores.filter(p => p.nombre.toLowerCase().includes(search.toLowerCase()))
+        : proveedores;
+
+      filtrados.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.nombre}</td>
+          <td>${p.telefono || '-'}</td>
+          <td>${p.email || '-'}</td>
+          <td>${p.fecha_ultima_compra || 'Nunca'}</td>
+          <td>
+            <button class="btn-warning" onclick="editarProveedor(${p.id})">✏️</button>
+            <button class="btn-danger" onclick="eliminarProveedor(${p.id})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function buscarProveedor() {
+      const term = document.getElementById('search-proveedor').value;
+      renderizarProveedores(term);
+    }
+
+    function limpiarFormulario() {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('nombre').value = '';
+      document.getElementById('telefono').value = '';
+      document.getElementById('email').value = '';
+      document.getElementById('direccion').value = '';
+      document.getElementById('observaciones').value = '';
+      document.getElementById('form-title').textContent = '➕ Nuevo Proveedor';
+    }
+
+    function cargarSelectProveedores() {
+      const select = document.getElementById('select-proveedor');
+      select.innerHTML = '<option value="">Selecciona proveedor</option>';
+      proveedores.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.nombre;
+        select.appendChild(opt);
+      });
+    }
+
+    // === COTIZACIONES ===
+    function abrirModalCot() {
+      if (proveedores.length === 0) return alert("Primero agrega un proveedor");
+      document.getElementById('modal-cot').style.display = 'block';
+      document.getElementById('overlay').style.display = 'block';
+      document.getElementById('productos-lista').innerHTML = '';
+      document.getElementById('total-cot').textContent = '0.00';
+    }
+
+    function agregarProducto() {
+      const container = document.getElementById('productos-lista');
+      const div = document.createElement('div');
+      div.style.margin = '8px 0';
+      div.innerHTML = `
+        <input type="text" placeholder="Producto" style="width:30%; padding:8px; margin-right:5px;">
+        <input type="number" value="1" min="1" style="width:80px; padding:8px; margin-right:5px;">
+        <input type="number" value="0" min="0" step="0.01" style="width:80px; padding:8px; margin-right:5px;">
+        <button onclick="this.parentElement.remove(); actualizarTotalCot();" style="padding:6px;">🗑️</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function actualizarTotalCot() {
+      let total = 0;
+      document.querySelectorAll('#productos-lista > div').forEach(div => {
+        const inputs = div.querySelectorAll('input');
+        const cant = parseFloat(inputs[1].value) || 0;
+        const precio = parseFloat(inputs[2].value) || 0;
+        total += cant * precio;
+      });
+      document.getElementById('total-cot').textContent = total.toFixed(2);
+    }
+
+    document.getElementById('productos-lista')?.addEventListener('input', actualizarTotalCot);
+
+    function guardarCotizacionDirecta() {
+      const provId = document.getElementById('select-proveedor').value;
+      const fecha = document.getElementById('fecha-cot').value;
+      if (!provId) return alert("Selecciona un proveedor");
+      if (!fecha) return alert("Ingresa una fecha");
+
+      const filas = document.querySelectorAll('#productos-lista > div');
+      if (filas.length === 0) return alert("Agrega al menos un producto");
+
+      const productos = Array.from(filas).map(div => {
+        const inputs = div.querySelectorAll('input');
+        return {
+          nombre: inputs[0].value || 'Sin nombre',
+          cantidad: inputs[1].value,
+          precio_unitario: inputs[2].value
+        };
+      });
+
+      const total = parseFloat(document.getElementById('total-cot').textContent);
+      const prov = proveedores.find(p => p.id == provId);
+
+      cotizaciones.push({
+        id: Date.now(),
+        proveedor_id: provId,
+        proveedor_nombre: prov.nombre,
+        fecha,
+        productos,
+        total
+      });
+
+      prov.fecha_ultima_compra = fecha;
+      const index = proveedores.findIndex(p => p.id == provId);
+      proveedores[index] = { ...prov };
+
+      localStorage.setItem('dataProveedores', JSON.stringify(proveedores));
+      localStorage.setItem('dataCotizaciones', JSON.stringify(cotizaciones));
+
+      cerrarModalCot();
+      renderizarCotizaciones();
+      mostrarToast("✅ Cotización guardada");
+    }
+
+    function previsualizarCotizacion() {
+      const provId = document.getElementById('select-proveedor').value;
+      const fecha = document.getElementById('fecha-cot').value;
+      if (!provId) return alert("Selecciona un proveedor");
+      if (!fecha) return alert("Ingresa una fecha");
+
+      const filas = document.querySelectorAll('#productos-lista > div');
+      const productos = Array.from(filas).map(div => {
+        const inputs = div.querySelectorAll('input');
+        return {
+          nombre: inputs[0].value || 'Sin nombre',
+          cantidad: inputs[1].value,
+          precio_unitario: inputs[2].value
+        };
+      });
+
+      const total = parseFloat(document.getElementById('total-cot').textContent);
+      const prov = proveedores.find(p => p.id == provId);
+
+      window.tempCotizacion = {
+        proveedor: prov,
+        productos,
+        total,
+        fecha
+      };
+
+      cerrarModalCot();
+      const body = document.getElementById('preview-body');
+      let prodHtml = '<table width="100%"><tr><th>Producto</th><th>Cant.</th><th>P. Unit.</th><th>Total</th></tr>';
+      window.tempCotizacion.productos.forEach(p => {
+        const subtotal = (p.cantidad * p.precio_unitario).toFixed(2);
+        prodHtml += `<tr><td>${p.nombre}</td><td>${p.cantidad}</td><td>$${p.precio_unitario}</td><td>$${subtotal}</td></tr>`;
+      });
+      prodHtml += `<tr class="total-row"><td colspan="3" align="right">Total:</td><td>$${window.tempCotizacion.total.toFixed(2)}</td></tr></table>`;
+
+      body.innerHTML = `
+        <p><strong>Proveedor:</strong> ${prov.nombre}</p>
+        <p><strong>Fecha:</strong> ${window.tempCotizacion.fecha}</p>
+        <p><strong>Productos:</strong></p>${prodHtml}
+      `;
+
+      document.getElementById('modal-preview').style.display = 'block';
+      document.getElementById('overlay').style.display = 'block';
+    }
+
+    function confirmarYCerrar() {
+      const cot = window.tempCotizacion;
+      cotizaciones.push({
+        id: Date.now(),
+        proveedor_id: cot.proveedor.id,
+        proveedor_nombre: cot.proveedor.nombre,
+        fecha: cot.fecha,
+        productos: cot.productos,
+        total: cot.total
+      });
+
+      cot.proveedor.fecha_ultima_compra = cot.fecha;
+      const index = proveedores.findIndex(p => p.id == cot.proveedor.id);
+      proveedores[index] = { ...cot.proveedor };
+
+      localStorage.setItem('dataProveedores', JSON.stringify(proveedores));
+      localStorage.setItem('dataCotizaciones', JSON.stringify(cotizaciones));
+
+      cerrarModalPreview();
+      renderizarCotizaciones();
+      mostrarToast("✅ Cotización guardada");
+    }
+
+    function editarDesdePreview() {
+      cerrarModalPreview();
+      abrirModalCot();
+      document.getElementById('select-proveedor').value = window.tempCotizacion.proveedor.id;
+      document.getElementById('fecha-cot').value = window.tempCotizacion.fecha;
+      window.tempCotizacion.productos.forEach(p => {
+        agregarProducto();
+        const divs = document.querySelectorAll('#productos-lista > div');
+        const div = divs[divs.length - 1];
+        const inputs = div.querySelectorAll('input');
+        inputs[0].value = p.nombre;
+        inputs[1].value = p.cantidad;
+        inputs[2].value = p.precio_unitario;
+      });
+      actualizarTotalCot();
+    }
+
+    function cerrarModalCot() {
+      document.getElementById('modal-cot').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+    }
+
+    function cerrarModalPreview() {
+      document.getElementById('modal-preview').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+    }
+
+    // === LISTADO DE COTIZACIONES ===
+    function cargarSelectFiltro() {
+      const select = document.getElementById('filtro-proveedor-cot');
+      select.innerHTML = '<option value="">Todos los proveedores</option>';
+      proveedores.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.nombre;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderizarCotizaciones() {
+      const tbody = document.getElementById('lista-cotizaciones');
+      tbody.innerHTML = '';
+
+      let filtered = cotizaciones;
+
+      const provId = document.getElementById('filtro-proveedor-cot')?.value;
+      if (provId) filtered = filtered.filter(c => c.proveedor_id == provId);
+
+      const fecha = document.getElementById('filtro-fecha')?.value;
+      if (fecha) filtered = filtered.filter(c => c.fecha.startsWith(fecha));
+
+      filtered.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+      filtered.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${c.proveedor_nombre}</td>
+          <td>${c.fecha}</td>
+          <td>$${c.total.toFixed(2)}</td>
+          <td>
+            <button class="btn-primary" onclick="verCotizacion(${c.id})">👁️ Ver</button>
+            <button class="btn-danger" onclick="eliminarCotizacion(${c.id})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filtrarCotizaciones() {
+      renderizarCotizaciones();
+    }
+
+    function verCotizacion(id) {
+      const cot = cotizaciones.find(c => c.id == id);
+      if (!cot) return;
+
+      const detalle = document.getElementById('detalle-cot-contenido');
+      let productosHtml = '<table width="100%"><tr><th>Producto</th><th>Cant.</th><th>P. Unit.</th><th>Total</th></tr>';
+      cot.productos.forEach(p => {
+        const subtotal = (p.cantidad * p.precio_unitario).toFixed(2);
+        productosHtml += `<tr><td>${p.nombre}</td><td>${p.cantidad}</td><td>$${p.precio_unitario}</td><td>$${subtotal}</td></tr>`;
+      });
+      productosHtml += `<tr class="total-row"><td colspan="3" align="right">Total:</td><td>$${cot.total.toFixed(2)}</td></tr></table>`;
+
+      detalle.innerHTML = `
+        <div class="detalle-cotizacion">
+          <h3>Cotización</h3>
+          <p><strong>Proveedor:</strong> ${cot.proveedor_nombre}</p>
+          <p><strong>Fecha:</strong> ${cot.fecha}</p>
+          <p><strong>Detalles:</strong></p>
+          ${productosHtml}
+        </div>
+      `;
+
+      window.cotizacionActual = cot;
+      document.getElementById('modal-ver-cot').style.display = 'block';
+      document.getElementById('overlay').style.display = 'block';
+    }
+
+    function cerrarModalVer() {
+      document.getElementById('modal-ver-cot').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+    }
+
+    function exportarCotAPDF() {
+      const cot = window.cotizacionActual;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(20);
+      doc.text("COTIZACIÓN", 10, 20);
+      doc.setFontSize(12);
+      let y = 40;
+      doc.text(`Proveedor: ${cot.proveedor_nombre}`, 10, y); y += 10;
+      doc.text(`Fecha: ${cot.fecha}`, 10, y); y += 20;
+
+      cot.productos.forEach(p => {
+        doc.text(`${p.nombre} (x${p.cantidad})`, 10, y);
+        doc.text(`P. Unit: $${p.precio_unitario}`, 80, y);
+        doc.text(`Total: $${(p.cantidad * p.precio_unitario).toFixed(2)}`, 140, y);
+        y += 10;
+      });
+
+      y += 10;
+      doc.setFontSize(16);
+      doc.text(`Total Final: $${cot.total.toFixed(2)}`, 10, y);
+      doc.save(`Cotizacion_${cot.proveedor_nombre}_${cot.fecha}.pdf`);
+    }
+
+    // === INFORMES ===
+    function generarPDF() {
+      const tipo = document.getElementById('tipo-informe').value;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(20);
+      let y = 20;
+
+      if (tipo === 'proveedores') {
+        doc.text("LISTADO DE PROVEEDORES", 10, y);
+        y += 20;
+        proveedores.forEach(p => {
+          doc.setFontSize(12);
+          doc.text(`Nombre: ${p.nombre}`, 10, y); y += 10;
+          doc.text(`Tel: ${p.telefono || 'N/A'}`, 10, y); y += 10;
+          y += 5;
+          if (y > 270) { doc.addPage(); y = 20; }
+        });
+        doc.save("Proveedores.pdf");
+      }
+
+      if (tipo === 'cotizaciones') {
+        doc.text("HISTORIAL DE COTIZACIONES", 10, y);
+        y += 20;
+        cotizaciones.forEach(c => {
+          doc.setFontSize(12);
+          doc.text(`Proveedor: ${c.proveedor_nombre}`, 10, y); y += 10;
+          doc.text(`Fecha: ${c.fecha} | Total: $${c.total.toFixed(2)}`, 10, y); y += 15;
+          if (y > 270) { doc.addPage(); y = 20; }
+        });
+        doc.save("Cotizaciones.pdf");
+      }
+
+      if (tipo === 'ambos') {
+        doc.text("INFORME COMPLETO - DATA PROVEEDORES", 10, y);
+        y += 20;
+        doc.setFontSize(14);
+        doc.text("Proveedores", 10, y); y += 15;
+        doc.setFontSize(12);
+        proveedores.forEach(p => {
+          doc.text(`• ${p.nombre} - ${p.telefono || 'N/A'}`, 10, y); y += 10;
+        });
+        y += 15;
+        doc.setFontSize(14);
+        doc.text("Cotizaciones", 10, y); y += 15;
+        doc.setFontSize(12);
+        cotizaciones.forEach(c => {
+          doc.text(`• ${c.proveedor_nombre} - ${c.fecha} - $${c.total.toFixed(2)}`, 10, y); y += 10;
+        });
+        doc.save("Informe_Completo.pdf");
+      }
+    }
+
+    function mostrarToast(msg) {
+      let toast = document.getElementById('toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast';
+        toast.style.cssText = `
+          position: fixed; top: 20px; right: 20px; background: #28a745; color: white;
+          padding: 15px 20px; border-radius: 8px; z-index: 2000; opacity: 0;
+          transition: opacity 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        `;
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      toast.style.opacity = 1;
+      setTimeout(() => toast.style.opacity = 0, 2000);
+    }
+  </script>
+</body>
+</html>
